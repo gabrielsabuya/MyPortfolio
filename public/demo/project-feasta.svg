@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#F2ECE2"/>
+  <rect x="44" y="44" width="1112" height="662" rx="20" fill="#FAF8F3" stroke="#DBD2C4" stroke-width="2"/>
+  <line x1="44" y1="122" x2="1156" y2="122" stroke="#E7DFD2" stroke-width="2"/>
+  <circle cx="88" cy="83" r="8" fill="#C4532A"/>
+  <circle cx="116" cy="83" r="8" fill="#2D6A4F"/>
+  <circle cx="144" cy="83" r="8" fill="#D9D1C3"/>
+  <text x="190" y="89" font-family="monospace" font-size="17" fill="#6D665C">FEASTA // WEB + MOBILE CATERING &amp; EVENT PLATFORM — ORMOC CITY</text>
+
+  <!-- Web Portal Panel -->
+  <rect x="88" y="162" width="644" height="500" rx="18" fill="#FFFFFF" stroke="#E4DDD0" stroke-width="2"/>
+  <rect x="120" y="196" width="170" height="30" rx="15" fill="#FAEAE3"/>
+  <text x="140" y="216" font-family="monospace" font-size="13" fill="#C4532A">MULTI-SIDED LIVE</text>
+  <text x="120" y="282" font-family="Georgia, serif" font-size="48" fill="#181715">Feasta</text>
+  <text x="120" y="318" font-family="sans-serif" font-size="17" fill="#57524A">Catering Booking, Event Customization &amp; Scheduling</text>
+
+  <!-- 3 Role Cards -->
+  <rect x="120" y="352" width="184" height="122" rx="14" fill="#F8F6F1" stroke="#E4DDD0"/>
+  <text x="140" y="384" font-family="monospace" font-size="12" fill="#C4532A">01 · CUSTOMERS</text>
+  <text x="140" y="416" font-family="Georgia, serif" font-size="20" fill="#181715">Event Builder</text>
+  <text x="140" y="444" font-family="sans-serif" font-size="13" fill="#6D665C">Menus, add-ons &amp;</text>
+  <text x="140" y="461" font-family="sans-serif" font-size="13" fill="#6D665C">live timelines</text>
+
+  <rect x="318" y="352" width="184" height="122" rx="14" fill="#F8F6F1" stroke="#E4DDD0"/>
+  <text x="338" y="384" font-family="monospace" font-size="12" fill="#2D6A4F">02 · PROVIDERS</text>
+  <text x="338" y="416" font-family="Georgia, serif" font-size="20" fill="#181715">Caterer Desk</text>
+  <text x="338" y="444" font-family="sans-serif" font-size="13" fill="#6D665C">Verified packages</text>
+  <text x="338" y="461" font-family="sans-serif" font-size="13" fill="#6D665C">&amp; availability</text>
+
+  <rect x="516" y="352" width="184" height="122" rx="14" fill="#181715"/>
+  <text x="536" y="384" font-family="monospace" font-size="12" fill="#E06D43">03 · ADMIN</text>
+  <text x="536" y="416" font-family="Georgia, serif" font-size="20" fill="#FAF8F3">Governance</text>
+  <text x="536" y="444" font-family="sans-serif" font-size="13" fill="#B7AFA3">Audits, policies &amp;</text>
+  <text x="536" y="461" font-family="sans-serif" font-size="13" fill="#B7AFA3">verifications</text>
+
+  <!-- Tech Footer Strip -->
+  <rect x="120" y="502" width="580" height="124" rx="14" fill="#F1EDE4"/>
+  <text x="146" y="538" font-family="monospace" font-size="13" fill="#847D72">MONOREPO ARCHITECTURE</text>
+  <rect x="146" y="556" width="110" height="36" rx="10" fill="#FFFFFF" stroke="#DCD4C6"/>
+  <text x="169" y="579" font-family="monospace" font-size="13" fill="#181715">Next.js</text>
+  <rect x="268" y="556" width="110" height="36" rx="10" fill="#FFFFFF" stroke="#DCD4C6"/>
+  <text x="291" y="579" font-family="monospace" font-size="13" fill="#181715">Flutter</text>
+  <rect x="390" y="556" width="122" height="36" rx="10" fill="#FFFFFF" stroke="#DCD4C6"/>
+  <text x="412" y="579" font-family="monospace" font-size="13" fill="#181715">Firebase</text>
+  <rect x="524" y="556" width="148" height="36" rx="10" fill="#FFFFFF" stroke="#DCD4C6"/>
+  <text x="545" y="579" font-family="monospace" font-size="13" fill="#181715">Google Maps</text>
+
+  <!-- Flutter Mobile Companion Frame -->
+  <rect x="768" y="162" width="344" height="500" rx="34" fill="#181715"/>
+  <rect x="788" y="186" width="304" height="452" rx="22" fill="#FAF8F3"/>
+  <rect x="898" y="198" width="84" height="7" rx="3.5" fill="#D9D1C3"/>
+  <text x="814" y="242" font-family="monospace" font-size="12" fill="#C4532A">FLUTTER MOBILE</text>
+  <text x="814" y="276" font-family="Georgia, serif" font-size="28" fill="#181715">Book Catering</text>
+  <text x="814" y="300" font-family="sans-serif" font-size="13" fill="#6D665C">Ormoc City · Verified Caterers</text>
+
+  <rect x="814" y="324" width="252" height="84" rx="14" fill="#FFFFFF" stroke="#E4DDD0"/>
+  <text x="832" y="352" font-family="Georgia, serif" font-size="18" fill="#181715">Grand Fiesta Package</text>
+  <text x="832" y="376" font-family="monospace" font-size="12" fill="#2D6A4F">CUSTOM MENU · 150 GUESTS</text>
+  <rect x="832" y="390" width="94" height="6" rx="3" fill="#C4532A"/>
+
+  <rect x="814" y="424" width="252" height="84" rx="14" fill="#FFFFFF" stroke="#E4DDD0"/>
+  <text x="832" y="452" font-family="Georgia, serif" font-size="18" fill="#181715">Booking Timeline</text>
+  <text x="832" y="476" font-family="monospace" font-size="12" fill="#365985">SYNCED · REAL-TIME CHAT</text>
+  <rect x="832" y="490" width="160" height="6" rx="3" fill="#2D6A4F"/>
+
+  <rect x="814" y="532" width="252" height="54" rx="27" fill="#C4532A"/>
+  <text x="940" y="564" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="600" fill="#FFFFFF">Confirm Event Schedule</text>
+  <text x="940" y="616" text-anchor="middle" font-family="monospace" font-size="11" fill="#847D72">feasta-web.vercel.app</text>
+</svg>

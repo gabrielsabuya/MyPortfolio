@@ -79,6 +79,44 @@ export function createSeedData(): LocalStoreShape {
 
   const projects: Project[] = [
     {
+      id: "proj-feasta",
+      slug: "feasta-catering-platform",
+      title: "Feasta",
+      tagline:
+        "Web & mobile multi-sided platform for catering booking, event customization, and scheduling in Ormoc City.",
+      description:
+        "Feasta is a multi-sided web and mobile platform built for catering service discovery, customizable event package booking, and end-to-end scheduling in Ormoc City.\n\nEngineered as a unified pnpm monorepo, Feasta connects customers, verified catering providers, and platform administrators across a Next.js web portal and a Flutter mobile app backed by Firebase Cloud Functions, Cloud Firestore, Firebase Auth, App Check, and Google Maps.",
+      category: "Full-Stack System",
+      year: "2026",
+      status: "Live",
+      featured: true,
+      coverUrl: "/demo/project-feasta.svg",
+      galleryUrls: ["/demo/project-feasta.svg"],
+      techStack: [
+        "Next.js",
+        "Flutter",
+        "TypeScript",
+        "Firebase",
+        "Cloud Firestore",
+        "Cloud Functions",
+        "Google Maps",
+        "Tailwind CSS",
+        "Radix UI",
+      ],
+      highlights: [
+        "Multi-sided architecture serving Customers, Verified Catering Providers, and Platform Admins across Web (Next.js) and Mobile (Flutter).",
+        "Customizable catering package builder with menu items, add-ons, real-time booking timelines, initial payment expiration policies, and in-app chat.",
+        "Provider onboarding verification, availability scheduling, setup gallery management, and location search powered by Google Maps & Cloud Functions.",
+        "Security-hardened with Firestore/Storage Security Rules, Firebase App Check, Flutter Secure Storage, and automated emulator, accessibility, and security test suites.",
+      ],
+      liveUrl: "https://feasta-web.vercel.app",
+      repoUrl: "https://github.com/Gabbbiiiiiiiii/Feasta",
+      fulfilledWishId: null,
+      sortOrder: 0,
+      createdAt: "2026-06-19T07:02:57.000Z",
+      updatedAt: "2026-12-24T11:32:54.000Z",
+    },
+    {
       id: "proj-ledger-atlas",
       slug: "atlas-field-ops",
       title: "Atlas Field Ops",
