@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
-  Code2,
   Sparkles,
   X,
 } from "lucide-react";
@@ -82,7 +81,7 @@ export function ProjectModal({ project, linkedWish, onClose }: ProjectModalProps
                 <img
                   src={displayed}
                   alt={project.title}
-                  className="max-h-[420px] w-full object-cover"
+                  className="max-h-[340px] w-full object-cover"
                 />
               </div>
               {images.length > 1 ? (
@@ -130,21 +129,10 @@ export function ProjectModal({ project, linkedWish, onClose }: ProjectModalProps
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
                 >
-                  Live Demo
+                  Visit Live App
                   <ArrowUpRight className="h-4 w-4" />
-                </a>
-              ) : null}
-              {project.repoUrl ? (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition hover:bg-[var(--bg-subtle)]"
-                >
-                  <Code2 className="h-4 w-4" />
-                  Source
                 </a>
               ) : null}
             </div>
@@ -164,10 +152,10 @@ export function ProjectModal({ project, linkedWish, onClose }: ProjectModalProps
             </div>
           ) : null}
 
-          <div className="mt-7 grid gap-8 border-t border-[var(--border-hairline)] pt-7 md:grid-cols-3">
-            <div className="space-y-4 md:col-span-2">
+          <div className="mt-7 space-y-6 border-t border-[var(--border-hairline)] pt-7">
+            <div className="space-y-4">
               <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
-                System Overview
+                Project Overview
               </h3>
               <p className="whitespace-pre-line text-base leading-relaxed text-[var(--ink-secondary)]">
                 {project.description}
@@ -176,7 +164,7 @@ export function ProjectModal({ project, linkedWish, onClose }: ProjectModalProps
               {project.highlights.length > 0 ? (
                 <div className="pt-3">
                   <h4 className="mb-3 font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
-                    Key Engineering &amp; Product Outcomes
+                    Key Features &amp; Business Outcomes
                   </h4>
                   <ul className="space-y-2.5">
                     {project.highlights.map((item, i) => (
@@ -191,22 +179,6 @@ export function ProjectModal({ project, linkedWish, onClose }: ProjectModalProps
                   </ul>
                 </div>
               ) : null}
-            </div>
-
-            <div className="space-y-4 rounded-xl bg-[var(--bg-subtle)] p-5">
-              <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
-                Tech Stack
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {project.techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs text-[var(--ink-primary)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
         </div>

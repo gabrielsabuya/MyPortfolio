@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowUp,
@@ -8,13 +7,10 @@ import {
   Award,
   Briefcase,
   CheckCircle2,
-  Code2,
   Download,
   FileText,
   Globe,
-  GraduationCap,
   Layers,
-  Lock,
   Mail,
   MapPin,
   MessageSquareText,
@@ -24,7 +20,6 @@ import {
   Sparkles,
   Sun,
   Terminal,
-  Trophy,
 } from "lucide-react";
 import { CertificateModal } from "@/components/CertificateModal";
 import { ProjectModal } from "@/components/ProjectModal";
@@ -247,7 +242,7 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
                 {profile.displayName}
               </p>
               <p className="mt-0.5 font-mono text-[10px] uppercase tracking-widest text-[var(--ink-muted)]">
-                Editorial Portfolio
+                Digital Solutions Portfolio
               </p>
             </div>
           </a>
@@ -267,9 +262,6 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
               <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
                 {wishes.length}
               </span>
-            </a>
-            <a href="#about" className="transition hover:text-[var(--ink-primary)]">
-              About
             </a>
           </nav>
 
@@ -292,15 +284,6 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-              title="Owner Admin Studio"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Studio</span>
-            </Link>
           </div>
         </div>
       </header>
@@ -570,10 +553,10 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-                01 / Selected Archive
+                01 / Featured Work
               </p>
               <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-                Projects &amp; Engineered Systems
+                Selected Projects &amp; Solutions
               </h2>
             </div>
 
@@ -583,7 +566,7 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
                 type="search"
                 value={projectQuery}
                 onChange={(e) => setProjectQuery(e.target.value)}
-                placeholder="Search title or tech stack..."
+                placeholder="Search projects..."
                 className="studio-input w-full rounded-full py-2 pr-4 pl-10 text-sm"
                 aria-label="Search projects"
               />
@@ -615,17 +598,17 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
             <div className="mt-10 rounded-2xl border border-dashed border-[var(--border-strong)] p-12 text-center">
               <p className="font-editorial text-xl text-[var(--ink-primary)]">
                 {projects.length === 0
-                  ? "No projects published yet."
+                  ? "Projects coming soon."
                   : "No projects match that filter."}
               </p>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 {projects.length === 0
-                  ? "Upload your first project with screenshots and live links from Admin Studio."
+                  ? "Featured client work and digital products will appear here as they launch."
                   : "Try clearing your search or choosing another category."}
               </p>
             </div>
           ) : (
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
               {filteredProjects.map((project, idx) => {
                 const isHeroFeature = idx === 0 && project.featured;
                 const linkedWish = project.fulfilledWishId
@@ -639,12 +622,14 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
                       isHeroFeature ? "md:col-span-2 md:grid md:grid-cols-12" : ""
                     }`}
                   >
-                    {/* Cover Visual */}
+                    {/* Cover Visual — compact, balanced height */}
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
                       className={`relative block overflow-hidden bg-[var(--bg-subtle)] text-left ${
-                        isHeroFeature ? "md:col-span-7" : "aspect-[16/10] w-full"
+                        isHeroFeature
+                          ? "h-52 w-full sm:h-56 md:col-span-5 md:h-[260px]"
+                          : "h-48 w-full sm:h-52"
                       }`}
                     >
                       {project.coverUrl ? (
@@ -655,12 +640,12 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="flex h-full min-h-[220px] items-center justify-center font-editorial text-3xl text-[var(--ink-muted)]">
+                        <div className="flex h-full items-center justify-center font-editorial text-2xl text-[var(--ink-muted)]">
                           {project.title}
                         </div>
                       )}
                       {linkedWish ? (
-                        <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--ink-primary)]/90 px-3 py-1 font-mono text-[11px] font-medium text-[var(--bg-canvas)] backdrop-blur-xs">
+                        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--ink-primary)]/90 px-3 py-1 font-mono text-[11px] font-medium text-[var(--bg-canvas)] backdrop-blur-xs">
                           <Sparkles className="h-3 w-3 text-[var(--accent)]" />
                           Built from Wish {linkedWish.ticketCode}
                         </span>
@@ -669,8 +654,8 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
 
                     {/* Content */}
                     <div
-                      className={`flex flex-1 flex-col justify-between p-6 ${
-                        isHeroFeature ? "md:col-span-5 md:p-7" : ""
+                      className={`flex flex-1 flex-col justify-between p-5 sm:p-6 ${
+                        isHeroFeature ? "md:col-span-7" : ""
                       }`}
                     >
                       <div>
@@ -684,58 +669,49 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
                         <button
                           type="button"
                           onClick={() => setSelectedProject(project)}
-                          className="mt-2.5 block text-left font-editorial text-2xl font-medium text-[var(--ink-primary)] transition group-hover:text-[var(--accent)]"
+                          className="mt-2 block text-left font-editorial text-2xl font-medium text-[var(--ink-primary)] transition group-hover:text-[var(--accent)]"
                         >
                           {project.title}
                         </button>
 
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                           {project.tagline}
                         </p>
 
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {project.techStack.slice(0, 5).map((tech) => (
-                            <span
-                              key={tech}
-                              className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
+                        {project.highlights.length > 0 ? (
+                          <ul className="mt-3 space-y-1.5">
+                            {project.highlights.slice(0, 2).map((item, i) => (
+                              <li
+                                key={`${i}-${item.slice(0, 14)}`}
+                                className="flex items-start gap-2 text-xs leading-relaxed text-[var(--ink-secondary)]"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sage)]" />
+                                <span className="line-clamp-1">{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                       </div>
 
-                      <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
+                      <div className="mt-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3.5">
                         <button
                           type="button"
                           onClick={() => setSelectedProject(project)}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink-primary)] transition hover:text-[var(--accent)]"
                         >
-                          Inspect Case Study
+                          View Project Details
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </button>
 
                         <div className="flex items-center gap-3">
-                          {project.repoUrl ? (
-                            <a
-                              href={project.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[var(--ink-muted)] transition hover:text-[var(--ink-primary)]"
-                              aria-label={`${project.title} source repository`}
-                              title="Source Code"
-                            >
-                              <Code2 className="h-4 w-4" />
-                            </a>
-                          ) : null}
                           {project.liveUrl ? (
                             <a
                               href={project.liveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-mono text-xs text-[var(--accent)] hover:underline"
+                              className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white"
                             >
-                              Live ↗
+                              Visit Live Site ↗
                             </a>
                           ) : null}
                         </div>
@@ -791,12 +767,12 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
               <Award className="mx-auto h-8 w-8 text-[var(--accent)]/70" />
               <p className="mt-3 font-editorial text-xl text-[var(--ink-primary)]">
                 {certificates.length === 0
-                  ? "Credentials vault is ready."
+                  ? "Verified credentials coming soon."
                   : "No credentials in this category yet."}
               </p>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 {certificates.length === 0
-                  ? "Verified certificates, awards, and PDFs uploaded via Admin Studio will appear here automatically."
+                  ? "Certificates, awards, and verified qualifications will be featured here."
                   : "Choose another credential type or view All."}
               </p>
             </div>
@@ -898,10 +874,7 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
         {/* ================================================================
             03 / HYBRID COMMUNITY SYSTEM WISHBOARD
         ================================================================ */}
-        <section
-          id="wishboard"
-          className="border-b border-[var(--border-hairline)] py-16 sm:py-20"
-        >
+        <section id="wishboard" className="py-16 sm:py-20">
           {/* Editorial Feature Callout Banner */}
           <div className="studio-card relative overflow-hidden rounded-3xl p-7 sm:p-10">
             <div className="grid items-center gap-8 lg:grid-cols-12">
@@ -1183,117 +1156,36 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
             </div>
           )}
         </section>
-
-        {/* ================================================================
-            04 / CAPABILITIES, SKILLS & EXPERIENCE TIMELINE
-        ================================================================ */}
-        <section id="about" className="py-16 sm:py-20">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-            04 / Craft &amp; Background
-          </p>
-          <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-            Capabilities &amp; Experience
-          </h2>
-
-          <div className="mt-10 grid gap-10 lg:grid-cols-12">
-            {/* Skills Matrix */}
-            <div
-              className={
-                profile.experiences.length > 0
-                  ? "space-y-5 lg:col-span-5"
-                  : "grid gap-5 sm:grid-cols-3 lg:col-span-12"
-              }
-            >
-              {profile.skills.map((group) => (
-                <div key={group.id} className="studio-card rounded-2xl p-5">
-                  <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
-                    {group.category}
-                  </h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)]"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Experience Timeline */}
-            {profile.experiences.length > 0 ? (
-              <div className="space-y-4 lg:col-span-7">
-                {profile.experiences.map((exp) => {
-                  const Icon =
-                    exp.type === "education"
-                      ? GraduationCap
-                      : exp.type === "milestone"
-                        ? Trophy
-                        : Briefcase;
-                  return (
-                    <div
-                      key={exp.id}
-                      className="studio-card flex gap-4 rounded-2xl p-5 sm:p-6"
-                    >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="font-editorial text-xl font-medium text-[var(--ink-primary)]">
-                            {exp.role}
-                          </h3>
-                          <span className="font-mono text-xs text-[var(--ink-muted)]">
-                            {exp.period}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-sm font-medium text-[var(--accent)]">
-                          {exp.organization}
-                        </p>
-                        {exp.summary ? (
-                          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                            {exp.summary}
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-          </div>
-        </section>
       </main>
 
-      {/* Editorial Footer */}
+      {/* Clean Business-Focused Footer */}
       <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-8 sm:flex-row sm:items-center sm:px-8">
           <div>
             <p className="font-editorial text-lg text-[var(--ink-primary)]">
-              {profile.displayName} — Editorial Portfolio Studio
+              {profile.displayName}
             </p>
-            <p className="mt-0.5 font-mono text-xs text-[var(--ink-muted)]">
-              Built with Next.js · Ready for Vercel Cloud Storage &amp; Local Studio Mode
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+              Custom Web &amp; Mobile Applications for Growing Businesses
             </p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            {profile.email ? (
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-secondary)] transition hover:text-[var(--ink-primary)]"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                {profile.email}
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => setComposerOpen(true)}
-              className="font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
+              className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
             >
               + Wish a System
             </button>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-3.5 py-1.5 font-mono text-xs text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-            >
-              <Lock className="h-3 w-3" />
-              Admin Studio
-            </Link>
           </div>
         </div>
       </footer>
