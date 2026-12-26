@@ -3,9 +3,10 @@
 /.pnp
 .pnp.*
 
-# Next.js
+# Next.js & Vercel
 /.next/
 /out/
+/.vercel/
 
 # Local development database & uploads
 /.data/
@@ -20,3 +21,6 @@ pnpm-debug.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*

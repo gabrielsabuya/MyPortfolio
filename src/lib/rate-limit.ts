@@ -20,19 +20,27 @@ const memoryBuckets = new Map<string, number[]>();
 const upstashLimiters = new Map<BucketName, Ratelimit>();
 let cachedRedis: Redis | null | undefined;
 
+function getUpstashCredentials(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() || process.env.KV_REST_API_URL?.trim();
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || process.env.KV_REST_API_TOKEN?.trim();
+  if (!url || !token) return null;
+  return { url, token };
+}
+
 export function isUpstashConfigured(): boolean {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  );
+  return getUpstashCredentials() !== null;
 }
 
 function getRedis(): Redis | null {
   if (cachedRedis !== undefined) return cachedRedis;
-  if (!isUpstashConfigured()) {
+  const creds = getUpstashCredentials();
+  if (!creds) {
     cachedRedis = null;
     return null;
   }
-  cachedRedis = Redis.fromEnv();
+  cachedRedis = new Redis({ url: creds.url, token: creds.token });
   return cachedRedis;
 }
 
