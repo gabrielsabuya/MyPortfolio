@@ -23,7 +23,7 @@ export function isSafeHttpUrl(val: string): boolean {
 }
 
 export function isSafeMediaUrl(val: string): boolean {
-  if (val.startsWith("/api/files/") || val.startsWith("/demo/")) {
+  if (val.startsWith("/api/files/")) {
     return !val.includes("..") && !val.includes("\\");
   }
   return isSafeHttpUrl(val);

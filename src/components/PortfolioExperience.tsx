@@ -537,7 +537,28 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
                     </a>
                   </div>
                 </div>
-              ) : null}
+              ) : (
+                <div className="studio-card rounded-2xl p-5">
+                  <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                    System Wishboard · Open
+                  </span>
+                  <p className="mt-2 font-editorial text-lg leading-snug text-[var(--ink-primary)]">
+                    Have a web or mobile app idea you want built?
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Be the first to pitch a system on the live Wishboard — publicly for community
+                    upvotes, or privately straight to my inbox.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setComposerOpen(true)}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Make the First Wish
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -593,16 +614,20 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
           {filteredProjects.length === 0 ? (
             <div className="mt-10 rounded-2xl border border-dashed border-[var(--border-strong)] p-12 text-center">
               <p className="font-editorial text-xl text-[var(--ink-primary)]">
-                No projects match that filter yet.
+                {projects.length === 0
+                  ? "No projects published yet."
+                  : "No projects match that filter."}
               </p>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Clear your search filter or upload new projects from the Admin Studio.
+                {projects.length === 0
+                  ? "Upload your first project with screenshots and live links from Admin Studio."
+                  : "Try clearing your search or choosing another category."}
               </p>
             </div>
           ) : (
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               {filteredProjects.map((project, idx) => {
-                const isHeroFeature = idx === 0 && project.featured && filteredProjects.length > 1;
+                const isHeroFeature = idx === 0 && project.featured;
                 const linkedWish = project.fulfilledWishId
                   ? wishesById.get(project.fulfilledWishId)
                   : null;
@@ -762,8 +787,18 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
           </div>
 
           {filteredCerts.length === 0 ? (
-            <div className="mt-10 rounded-2xl border border-dashed border-[var(--border-strong)] p-10 text-center text-sm text-[var(--ink-secondary)]">
-              No credentials found in this category yet. Upload certificates (image or PDF) from Admin Studio.
+            <div className="mt-10 rounded-2xl border border-dashed border-[var(--border-strong)] p-12 text-center">
+              <Award className="mx-auto h-8 w-8 text-[var(--accent)]/70" />
+              <p className="mt-3 font-editorial text-xl text-[var(--ink-primary)]">
+                {certificates.length === 0
+                  ? "Credentials vault is ready."
+                  : "No credentials in this category yet."}
+              </p>
+              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                {certificates.length === 0
+                  ? "Verified certificates, awards, and PDFs uploaded via Admin Studio will appear here automatically."
+                  : "Choose another credential type or view All."}
+              </p>
             </div>
           ) : (
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -983,19 +1018,39 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
           {/* Wish Cards Grid */}
           {filteredWishes.length === 0 ? (
             <div className="mt-8 rounded-2xl border border-dashed border-[var(--border-strong)] p-12 text-center">
-              <p className="font-editorial text-xl text-[var(--ink-primary)]">
-                No public wishes match this filter yet.
+              <Sparkles className="mx-auto h-8 w-8 text-[var(--accent)]" />
+              <p className="mt-3 font-editorial text-2xl text-[var(--ink-primary)]">
+                {wishes.length === 0
+                  ? "Be the first to wish a system into existence."
+                  : "No public wishes match this filter."}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setWishPlatformFilter("All");
-                  setWishStatusFilter("All");
-                }}
-                className="mt-3 text-sm font-medium text-[var(--accent)] hover:underline"
-              >
-                Reset filters
-              </button>
+              <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--ink-secondary)]">
+                {wishes.length === 0
+                  ? "Have an idea for a web app, mobile app, or workflow tool? Pitch it publicly on the board or privately to my inbox."
+                  : "Reset your filters or pitch a brand-new system idea."}
+              </p>
+              <div className="mt-5 flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setComposerOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Make a System Wish
+                </button>
+                {wishes.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWishPlatformFilter("All");
+                      setWishStatusFilter("All");
+                    }}
+                    className="rounded-full border border-[var(--border-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+                  >
+                    Reset filters
+                  </button>
+                ) : null}
+              </div>
             </div>
           ) : (
             <div className="mt-8 grid gap-5 lg:grid-cols-2">
@@ -1142,7 +1197,13 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
 
           <div className="mt-10 grid gap-10 lg:grid-cols-12">
             {/* Skills Matrix */}
-            <div className="space-y-5 lg:col-span-5">
+            <div
+              className={
+                profile.experiences.length > 0
+                  ? "space-y-5 lg:col-span-5"
+                  : "grid gap-5 sm:grid-cols-3 lg:col-span-12"
+              }
+            >
               {profile.skills.map((group) => (
                 <div key={group.id} className="studio-card rounded-2xl p-5">
                   <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
@@ -1163,44 +1224,46 @@ export function PortfolioExperience({ initialData }: PortfolioExperienceProps) {
             </div>
 
             {/* Experience Timeline */}
-            <div className="space-y-4 lg:col-span-7">
-              {profile.experiences.map((exp) => {
-                const Icon =
-                  exp.type === "education"
-                    ? GraduationCap
-                    : exp.type === "milestone"
-                      ? Trophy
-                      : Briefcase;
-                return (
-                  <div
-                    key={exp.id}
-                    className="studio-card flex gap-4 rounded-2xl p-5 sm:p-6"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="font-editorial text-xl font-medium text-[var(--ink-primary)]">
-                          {exp.role}
-                        </h3>
-                        <span className="font-mono text-xs text-[var(--ink-muted)]">
-                          {exp.period}
-                        </span>
+            {profile.experiences.length > 0 ? (
+              <div className="space-y-4 lg:col-span-7">
+                {profile.experiences.map((exp) => {
+                  const Icon =
+                    exp.type === "education"
+                      ? GraduationCap
+                      : exp.type === "milestone"
+                        ? Trophy
+                        : Briefcase;
+                  return (
+                    <div
+                      key={exp.id}
+                      className="studio-card flex gap-4 rounded-2xl p-5 sm:p-6"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
+                        <Icon className="h-5 w-5" />
                       </div>
-                      <p className="mt-0.5 text-sm font-medium text-[var(--accent)]">
-                        {exp.organization}
-                      </p>
-                      {exp.summary ? (
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                          {exp.summary}
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="font-editorial text-xl font-medium text-[var(--ink-primary)]">
+                            {exp.role}
+                          </h3>
+                          <span className="font-mono text-xs text-[var(--ink-muted)]">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-sm font-medium text-[var(--accent)]">
+                          {exp.organization}
                         </p>
-                      ) : null}
+                        {exp.summary ? (
+                          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                            {exp.summary}
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
         </section>
       </main>
