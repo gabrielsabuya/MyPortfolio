@@ -63,91 +63,110 @@ async function ensureNeonSchema(): Promise<void> {
   _schemaReadyPromise = (async () => {
     const sql = getSql();
 
-    await sql`
-      CREATE TABLE IF NOT EXISTS portfolio_profile (
-        id TEXT PRIMARY KEY,
-        data JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
+    // Fast path: skip DDL entirely when tables already exist (avoids concurrent CREATE TABLE races & speeds up cold starts)
+    const tableCheck = await sql`
+      SELECT
+        to_regclass('public.portfolio_profile') AS p_profile,
+        to_regclass('public.portfolio_wish_votes') AS p_votes
     `;
+    const checkRow = tableCheck[0] as Record<string, unknown> | undefined;
+    const allTablesExist = Boolean(checkRow?.p_profile && checkRow?.p_votes);
 
-    await sql`
-      CREATE TABLE IF NOT EXISTS portfolio_projects (
-        id TEXT PRIMARY KEY,
-        slug TEXT NOT NULL,
-        title TEXT NOT NULL,
-        tagline TEXT NOT NULL,
-        description TEXT NOT NULL,
-        category TEXT NOT NULL,
-        year TEXT NOT NULL,
-        status TEXT NOT NULL,
-        featured BOOLEAN NOT NULL DEFAULT FALSE,
-        cover_url TEXT,
-        gallery_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
-        tech_stack JSONB NOT NULL DEFAULT '[]'::jsonb,
-        highlights JSONB NOT NULL DEFAULT '[]'::jsonb,
-        live_url TEXT,
-        repo_url TEXT,
-        fulfilled_wish_id TEXT,
-        sort_order INTEGER NOT NULL DEFAULT 100,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `;
+    if (!allTablesExist) {
+      try {
+        await sql`
+          CREATE TABLE IF NOT EXISTS portfolio_profile (
+            id TEXT PRIMARY KEY,
+            data JSONB NOT NULL,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
 
-    await sql`
-      CREATE TABLE IF NOT EXISTS portfolio_certificates (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        issuer TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        issue_date TEXT NOT NULL,
-        expiry_date TEXT,
-        credential_id TEXT,
-        credential_url TEXT,
-        file_url TEXT,
-        file_type TEXT,
-        skills JSONB NOT NULL DEFAULT '[]'::jsonb,
-        description TEXT NOT NULL DEFAULT '',
-        featured BOOLEAN NOT NULL DEFAULT FALSE,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS portfolio_projects (
+            id TEXT PRIMARY KEY,
+            slug TEXT NOT NULL,
+            title TEXT NOT NULL,
+            tagline TEXT NOT NULL,
+            description TEXT NOT NULL,
+            category TEXT NOT NULL,
+            year TEXT NOT NULL,
+            status TEXT NOT NULL,
+            featured BOOLEAN NOT NULL DEFAULT FALSE,
+            cover_url TEXT,
+            gallery_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
+            tech_stack JSONB NOT NULL DEFAULT '[]'::jsonb,
+            highlights JSONB NOT NULL DEFAULT '[]'::jsonb,
+            live_url TEXT,
+            repo_url TEXT,
+            fulfilled_wish_id TEXT,
+            sort_order INTEGER NOT NULL DEFAULT 100,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
 
-    await sql`
-      CREATE TABLE IF NOT EXISTS portfolio_wishes (
-        id TEXT PRIMARY KEY,
-        seq SERIAL UNIQUE,
-        ticket_code TEXT NOT NULL,
-        title TEXT NOT NULL,
-        platform TEXT NOT NULL,
-        category TEXT NOT NULL,
-        problem_statement TEXT NOT NULL,
-        key_features JSONB NOT NULL DEFAULT '[]'::jsonb,
-        target_audience TEXT NOT NULL,
-        urgency TEXT NOT NULL,
-        visibility TEXT NOT NULL DEFAULT 'public',
-        submitter_name TEXT NOT NULL,
-        contact_email TEXT,
-        status TEXT NOT NULL DEFAULT 'Submitted',
-        upvotes INTEGER NOT NULL DEFAULT 1,
-        owner_note TEXT,
-        built_project_id TEXT,
-        built_url TEXT,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS portfolio_certificates (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            issuer TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            issue_date TEXT NOT NULL,
+            expiry_date TEXT,
+            credential_id TEXT,
+            credential_url TEXT,
+            file_url TEXT,
+            file_type TEXT,
+            skills JSONB NOT NULL DEFAULT '[]'::jsonb,
+            description TEXT NOT NULL DEFAULT '',
+            featured BOOLEAN NOT NULL DEFAULT FALSE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
 
-    await sql`
-      CREATE TABLE IF NOT EXISTS portfolio_wish_votes (
-        wish_id TEXT NOT NULL REFERENCES portfolio_wishes(id) ON DELETE CASCADE,
-        voter_id TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        PRIMARY KEY (wish_id, voter_id)
-      )
-    `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS portfolio_wishes (
+            id TEXT PRIMARY KEY,
+            seq SERIAL UNIQUE,
+            ticket_code TEXT NOT NULL,
+            title TEXT NOT NULL,
+            platform TEXT NOT NULL,
+            category TEXT NOT NULL,
+            problem_statement TEXT NOT NULL,
+            key_features JSONB NOT NULL DEFAULT '[]'::jsonb,
+            target_audience TEXT NOT NULL,
+            urgency TEXT NOT NULL,
+            visibility TEXT NOT NULL DEFAULT 'public',
+            submitter_name TEXT NOT NULL,
+            contact_email TEXT,
+            status TEXT NOT NULL DEFAULT 'Submitted',
+            upvotes INTEGER NOT NULL DEFAULT 1,
+            owner_note TEXT,
+            built_project_id TEXT,
+            built_url TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+
+        await sql`
+          CREATE TABLE IF NOT EXISTS portfolio_wish_votes (
+            wish_id TEXT NOT NULL REFERENCES portfolio_wishes(id) ON DELETE CASCADE,
+            voter_id TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (wish_id, voter_id)
+          )
+        `;
+      } catch (err) {
+        // Ignore Postgres concurrent CREATE TABLE IF NOT EXISTS catalog race (code 23505 on pg_type_typname_nsp_index)
+        const pgCode = (err as { code?: string })?.code;
+        if (pgCode !== "23505") {
+          throw err;
+        }
+      }
+    }
 
     // Seed initial editorial showcase only if profile row does not exist yet
     const existing = await sql`SELECT id FROM portfolio_profile WHERE id = 'primary' LIMIT 1`;
