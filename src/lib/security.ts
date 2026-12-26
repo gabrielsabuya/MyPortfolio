@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const ADMIN_COOKIE_NAME = "portfolio_studio_session";
 export const VOTER_COOKIE_NAME = "portfolio_voter_id";
 const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
+const DEV_FALLBACK_EMAIL = "gabrielsabuyabusiness@gmail.com";
 const DEV_FALLBACK_PASSCODE = "studio-2026";
 const DEV_FALLBACK_SECRET = "dev-only-editorial-portfolio-session-secret-do-not-use-in-prod";
 
@@ -14,6 +15,12 @@ export function isProduction(): boolean {
 
 export function isUsingDefaultDevPasscode(): boolean {
   return !isProduction() && !process.env.ADMIN_PASSCODE && !process.env.ADMIN_PASSCODE_HASH;
+}
+
+export function getConfiguredAdminEmail(): string | null {
+  const configured = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (configured) return configured;
+  return isProduction() ? null : DEV_FALLBACK_EMAIL;
 }
 
 function getSessionSecret(): string | null {
@@ -27,13 +34,35 @@ function getSessionSecret(): string | null {
   return DEV_FALLBACK_SECRET;
 }
 
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const digestA = crypto.createHash("sha256").update(a).digest();
+  const digestB = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(digestA, digestB);
+}
+
 /**
- * Constant-time passcode check supporting either:
- * - ADMIN_PASSCODE_HASH in format `scrypt$<saltHex>$<hashHex>`
- * - ADMIN_PASSCODE plaintext env var (hashed with scrypt against fixed domain salt for constant-time compare)
- * - Dev-only fallback passcode when NODE_ENV !== 'production'
+ * Constant-time check for BOTH Admin Email and Admin Passcode (no short-circuiting).
+ * Supports ADMIN_PASSCODE_HASH (`scrypt$<saltHex>$<hashHex>`) or ADMIN_PASSCODE.
+ * In production, requires ADMIN_EMAIL and ADMIN_PASSCODE(_HASH) to be configured.
  */
-export function verifyAdminPasscode(candidate: string): { ok: boolean; configError?: string } {
+export function verifyAdminCredentials(
+  candidateEmail: string,
+  candidatePasscode: string
+): { ok: boolean; configError?: string } {
+  const targetEmail = getConfiguredAdminEmail();
+  if (!targetEmail) {
+    return {
+      ok: false,
+      configError:
+        "Admin account is not configured. Set ADMIN_EMAIL, ADMIN_PASSCODE, and SESSION_SECRET in Vercel Environment Variables.",
+    };
+  }
+
+  const emailMatches = timingSafeStringEqual(
+    candidateEmail.trim().toLowerCase(),
+    targetEmail
+  );
+
   const configuredHash = process.env.ADMIN_PASSCODE_HASH?.trim();
   if (configuredHash) {
     const parts = configuredHash.split("$");
@@ -42,34 +71,44 @@ export function verifyAdminPasscode(candidate: string): { ok: boolean; configErr
     }
     const [, saltHex, expectedHex] = parts;
     const expectedBuf = Buffer.from(expectedHex, "hex");
-    const derivedBuf = crypto.scryptSync(candidate, Buffer.from(saltHex, "hex"), expectedBuf.length);
-    if (derivedBuf.length !== expectedBuf.length) {
-      return { ok: false };
-    }
-    return { ok: crypto.timingSafeEqual(derivedBuf, expectedBuf) };
+    const derivedBuf = crypto.scryptSync(
+      candidatePasscode,
+      Buffer.from(saltHex, "hex"),
+      expectedBuf.length
+    );
+    const passcodeMatches =
+      derivedBuf.length === expectedBuf.length &&
+      crypto.timingSafeEqual(derivedBuf, expectedBuf);
+    return { ok: emailMatches && passcodeMatches };
   }
 
   const configuredPlain = process.env.ADMIN_PASSCODE?.trim();
-  const target = configuredPlain || (isProduction() ? null : DEV_FALLBACK_PASSCODE);
+  const targetPasscode =
+    configuredPlain || (isProduction() ? null : DEV_FALLBACK_PASSCODE);
 
-  if (!target) {
+  if (!targetPasscode) {
     return {
       ok: false,
-      configError: "Admin authentication is not configured. Set ADMIN_PASSCODE and SESSION_SECRET in environment variables.",
+      configError:
+        "Admin passcode is not configured yet. Set ADMIN_PASSCODE in Vercel Environment Variables and redeploy.",
     };
   }
 
   const salt = "editorial-portfolio-studio-passcode-v1";
-  const candidateKey = crypto.scryptSync(candidate, salt, 32);
-  const targetKey = crypto.scryptSync(target, salt, 32);
-  return { ok: crypto.timingSafeEqual(candidateKey, targetKey) };
+  const candidateKey = crypto.scryptSync(candidatePasscode, salt, 32);
+  const targetKey = crypto.scryptSync(targetPasscode, salt, 32);
+  const passcodeMatches = crypto.timingSafeEqual(candidateKey, targetKey);
+
+  return { ok: emailMatches && passcodeMatches };
 }
 
 function signToken(payload: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-export function createAdminSessionToken(): { token: string; maxAge: number } | { error: string } {
+export function createAdminSessionToken():
+  | { token: string; maxAge: number }
+  | { error: string } {
   const secret = getSessionSecret();
   if (!secret) {
     return {
@@ -121,7 +160,11 @@ export function isAdminRequest(request: NextRequest): boolean {
   return verifyAdminSessionToken(token);
 }
 
-export function setAdminSessionCookie(response: NextResponse, token: string, maxAge: number): void {
+export function setAdminSessionCookie(
+  response: NextResponse,
+  token: string,
+  maxAge: number
+): void {
   response.cookies.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isProduction(),
@@ -141,7 +184,9 @@ export function clearAdminSessionCookie(response: NextResponse): void {
   });
 }
 
-export function getOrCreateVoterId(request: NextRequest): { voterId: string; isNew: boolean } {
+export function getOrCreateVoterId(
+  request: NextRequest
+): { voterId: string; isNew: boolean } {
   const existing = request.cookies.get(VOTER_COOKIE_NAME)?.value;
   if (existing && /^[a-f0-9-]{36}$/.test(existing)) {
     return { voterId: existing, isNew: false };
@@ -187,7 +232,6 @@ export function verifySameOrigin(request: NextRequest): boolean {
     }
   }
 
-  // Reject state-changing browser-facing calls missing both Origin and Referer in production
   return !isProduction();
 }
 

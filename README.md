@@ -26,10 +26,10 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) to explore the portfolio and [http://localhost:3000/admin](http://localhost:3000/admin) to open the Admin Studio.
 
-- **Default Local Dev Passcode**: `studio-2026` (active only when `NODE_ENV !== "production"` and `ADMIN_PASSCODE` is unset).
+- **Default Local Dev Admin Login**: `gabrielsabuyabusiness@gmail.com` / `studio-2026` (active only when `NODE_ENV !== "production"` and `ADMIN_PASSCODE` is unset).
 - **Local Dev Storage**: Automatically persisted to `.data/portfolio.json` and `.data/uploads/` (gitignored) so you can upload projects, certificates, and wishes immediately with zero external accounts.
 
-To use your own passcode locally, copy `.env.example` to `.env.local` and set `ADMIN_PASSCODE` and `SESSION_SECRET`.
+To use your own passcode locally, copy `.env.example` to `.env.local` and set `ADMIN_EMAIL`, `ADMIN_PASSCODE`, and `SESSION_SECRET`.
 
 ## Deploying to Vercel (Cloud Storage)
 
@@ -48,5 +48,6 @@ This codebase automatically upgrades from local dev storage to Vercel cloud stor
    vercel install upstash
    ```
 4. **Required Production Security Env Vars** (set in Vercel Project Settings → Environment Variables):
+   - `ADMIN_EMAIL` (your admin sign-in email, e.g. `gabrielsabuyabusiness@gmail.com`)
    - `ADMIN_PASSCODE` (or `ADMIN_PASSCODE_HASH` formatted as `scrypt$<saltHex>$<hashHex>`)
    - `SESSION_SECRET` (32+ char random secret, e.g. `openssl rand -hex 32`)

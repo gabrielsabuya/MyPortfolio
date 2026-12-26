@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server";
 import { getStorageStatus } from "@/lib/repository";
-import { isAdminRequest, isUsingDefaultDevPasscode, jsonNoStore } from "@/lib/security";
+import {
+  getConfiguredAdminEmail,
+  isAdminRequest,
+  isUsingDefaultDevPasscode,
+  jsonNoStore,
+} from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   const authenticated = isAdminRequest(request);
@@ -13,6 +18,7 @@ export async function GET(request: NextRequest) {
 
   return jsonNoStore({
     authenticated: true,
+    adminEmail: getConfiguredAdminEmail(),
     storage: getStorageStatus(),
   });
 }

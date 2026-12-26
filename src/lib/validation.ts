@@ -219,6 +219,7 @@ export const profileInputSchema = z.object({
 });
 
 export const loginSchema = z.object({
+  email: z.string().trim().email("Enter a valid admin email address").max(160),
   passcode: z.string().min(1, "Passcode is required").max(128),
 });
 

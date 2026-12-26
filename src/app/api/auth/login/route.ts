@@ -4,9 +4,10 @@ import { getStorageStatus } from "@/lib/repository";
 import {
   createAdminSessionToken,
   getClientIp,
+  getConfiguredAdminEmail,
   jsonNoStore,
   setAdminSessionCookie,
-  verifyAdminPasscode,
+  verifyAdminCredentials,
   verifySameOrigin,
 } from "@/lib/security";
 import { loginSchema } from "@/lib/validation";
@@ -37,17 +38,17 @@ export async function POST(request: NextRequest) {
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
     return jsonNoStore(
-      { error: parsed.error.issues[0]?.message || "Passcode is required." },
+      { error: parsed.error.issues[0]?.message || "Email and passcode are required." },
       422
     );
   }
 
-  const verified = verifyAdminPasscode(parsed.data.passcode);
+  const verified = verifyAdminCredentials(parsed.data.email, parsed.data.passcode);
   if (verified.configError) {
     return jsonNoStore({ error: verified.configError }, 503);
   }
   if (!verified.ok) {
-    return jsonNoStore({ error: "Incorrect studio passcode." }, 401);
+    return jsonNoStore({ error: "Invalid admin email or passcode." }, 401);
   }
 
   const session = createAdminSessionToken();
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest) {
 
   const response = jsonNoStore({
     authenticated: true,
+    adminEmail: getConfiguredAdminEmail(),
     storage: getStorageStatus(),
   });
   setAdminSessionCookie(response, session.token, session.maxAge);

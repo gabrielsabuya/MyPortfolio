@@ -7,7 +7,11 @@ import {
   listCertificates,
   listProjects,
 } from "@/lib/repository";
-import { isAdminAuthenticated, isUsingDefaultDevPasscode } from "@/lib/security";
+import {
+  getConfiguredAdminEmail,
+  isAdminAuthenticated,
+  isUsingDefaultDevPasscode,
+} from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +45,7 @@ export default async function AdminPage() {
       initialAuthenticated={true}
       initialUsingDefaultDevPasscode={isUsingDefaultDevPasscode()}
       initialData={{
+        adminEmail: getConfiguredAdminEmail(),
         profile,
         projects,
         certificates,

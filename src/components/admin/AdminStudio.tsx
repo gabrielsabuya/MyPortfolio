@@ -12,6 +12,7 @@ import {
   HardDrive,
   Lock,
   LogOut,
+  Mail,
   Moon,
   ShieldAlert,
   Sparkles,
@@ -32,6 +33,7 @@ import type {
 } from "@/types/portfolio";
 
 interface AdminBootstrapData {
+  adminEmail: string | null;
   profile: Profile;
   projects: Project[];
   certificates: Certificate[];
@@ -54,12 +56,16 @@ export function AdminStudio({
 }: AdminStudioProps) {
   const { theme, toggleTheme } = useTheme();
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
+  const [email, setEmail] = useState("");
   const [passcode, setPasscode] = useState("");
   const [showPasscode, setShowPasscode] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>("projects");
+  const [adminEmail, setAdminEmail] = useState<string | null>(
+    initialData?.adminEmail ?? null
+  );
   const [profile, setProfile] = useState<Profile | null>(initialData?.profile ?? null);
   const [projects, setProjects] = useState<Project[]>(initialData?.projects ?? []);
   const [certificates, setCertificates] = useState<Certificate[]>(
@@ -100,6 +106,7 @@ export function AdminStudio({
     if (Array.isArray(certJson.certificates)) setCertificates(certJson.certificates);
     if (Array.isArray(wishJson.wishes)) setWishes(wishJson.wishes);
     if (sessionJson.storage) setStorage(sessionJson.storage);
+    if (sessionJson.adminEmail) setAdminEmail(sessionJson.adminEmail);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -110,11 +117,11 @@ export function AdminStudio({
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode }),
+        body: JSON.stringify({ email, passcode }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setLoginError(data.error || "Invalid passcode.");
+        setLoginError(data.error || "Invalid admin email or passcode.");
         return;
       }
 
@@ -131,6 +138,7 @@ export function AdminStudio({
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
     setAuthenticated(false);
+    setAdminEmail(null);
     setProfile(null);
     setWishes([]);
   };
@@ -165,26 +173,31 @@ export function AdminStudio({
             Owner Workspace
           </p>
           <h1 className="mt-1 font-editorial text-3xl text-[var(--ink-primary)]">
-            Unlock Admin Studio
+            Admin Studio Sign In
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Enter your Studio passcode to upload projects, certificates, update your profile
-            &amp; resume, and manage public &amp; private visitor wishes.
+            Sign in with your admin email and Studio passcode to upload projects,
+            certificates, update your profile &amp; resume, and manage visitor wishes.
           </p>
 
           {initialUsingDefaultDevPasscode ? (
             <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[var(--amber-warn)]/35 bg-[var(--amber-soft)] p-3.5 text-xs text-[var(--ink-primary)]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--amber-warn)]" />
               <div>
-                <p className="font-semibold">Local Dev Passcode Active</p>
+                <p className="font-semibold">Local Dev Credentials Active</p>
                 <p className="mt-0.5 text-[var(--ink-secondary)]">
-                  Default local passcode is{" "}
-                  <code className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] font-semibold">
+                  Default local email is{" "}
+                  <code className="rounded bg-[var(--bg-surface)] px-1 py-0.5 font-mono text-[11px] font-semibold">
+                    gabrielsabuyabusiness@gmail.com
+                  </code>{" "}
+                  and passcode is{" "}
+                  <code className="rounded bg-[var(--bg-surface)] px-1 py-0.5 font-mono text-[11px] font-semibold">
                     studio-2026
                   </code>
-                  . Set <code className="font-mono">ADMIN_PASSCODE</code> &amp;{" "}
-                  <code className="font-mono">SESSION_SECRET</code> in{" "}
-                  <code className="font-mono">.env.local</code> before deploying.
+                  . Set <code className="font-mono">ADMIN_EMAIL</code>,{" "}
+                  <code className="font-mono">ADMIN_PASSCODE</code> &amp;{" "}
+                  <code className="font-mono">SESSION_SECRET</code> in Vercel env vars for
+                  production.
                 </p>
               </div>
             </div>
@@ -199,6 +212,29 @@ export function AdminStudio({
 
             <div>
               <label
+                htmlFor="studio-email"
+                className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]"
+              >
+                Admin Email
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+                <input
+                  id="studio-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  autoFocus
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@domain.com"
+                  className="studio-input w-full rounded-xl py-2.5 pr-3.5 pl-10 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
                 htmlFor="studio-passcode"
                 className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]"
               >
@@ -209,7 +245,7 @@ export function AdminStudio({
                   id="studio-passcode"
                   type={showPasscode ? "text" : "password"}
                   required
-                  autoFocus
+                  autoComplete="current-password"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="Enter passcode..."
@@ -262,6 +298,11 @@ export function AdminStudio({
               <h1 className="font-editorial text-xl leading-none text-[var(--ink-primary)]">
                 Admin Studio
               </h1>
+              {adminEmail ? (
+                <p className="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                  {adminEmail}
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -317,7 +358,8 @@ export function AdminStudio({
             <span>
               Running in <strong>Local Dev Mode</strong> with default passcode{" "}
               <code className="font-mono font-semibold">studio-2026</code>. Set{" "}
-              <code className="font-mono">ADMIN_PASSCODE</code> and{" "}
+              <code className="font-mono">ADMIN_EMAIL</code>,{" "}
+              <code className="font-mono">ADMIN_PASSCODE</code>, and{" "}
               <code className="font-mono">SESSION_SECRET</code> in Vercel Project Settings
               when deploying to production.
             </span>

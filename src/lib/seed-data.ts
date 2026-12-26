@@ -13,18 +13,18 @@ export function createSeedData(): LocalStoreShape {
   const now = "2026-10-15T09:00:00.000Z";
 
   const profile: Profile = {
-    displayName: "Your Name",
-    monogram: "YN",
+    displayName: "Gabriel Sabuya",
+    monogram: "GS",
     role: "Full-Stack Product & Systems Engineer",
     headline:
       "Designing and shipping calm, resilient web & mobile systems — from raw idea to production.",
     bio: "I build practical digital products across web and mobile with an editorial attention to craft, security, and speed. Explore my curated archive of projects and credentials below, or drop a system wish on the community Wishboard if there is an app you want me to bring to life.",
-    location: "Remote · Worldwide",
+    location: "Philippines · Remote Worldwide",
     availability: "Open for builds & collaborations",
     avatarUrl: null,
     resumeUrl: null,
-    email: "hello@yourstudio.dev",
-    githubUrl: "https://github.com",
+    email: "gabrielsabuyabusiness@gmail.com",
+    githubUrl: "https://github.com/gabrielsabuya",
     linkedinUrl: "https://linkedin.com",
     xUrl: "",
     websiteUrl: "",
